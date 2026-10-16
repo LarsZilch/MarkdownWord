@@ -1,0 +1,32 @@
+# MarkdownWord
+
+A Markdown add-in for Microsoft Word (Windows). It works like Writage: you open `.md` files in Word, edit them as normal documents, and save them back as Markdown.
+
+## Structure
+
+| Folder | Contents |
+|---|---|
+| `src/MarkdownWord.Core` | Conversion engine (Markdig + OpenXML SDK), with no Word dependency |
+| `src/MarkdownWord.Cli` | `mdword` command line tool for testing and batch conversion |
+| `tests/MarkdownWord.Core.Tests` | Round-trip, settings and Word document tests; `Corpus/*.md` must survive unchanged |
+| `tools/word-roundtrip.ps1` | Integration check with real Word: md → docx → Word re-save + PDF → md |
+
+## Status
+
+- [x] Phase 1: Core engine. Covers CommonMark, GFM tables, footnotes, strikethrough, YAML frontmatter (style *Metadata*), code language (stored in a content control), images (`media/` folder) and every option in the Settings dialog.
+- [ ] Phase 2: COM add-in with a ribbon
+- [ ] Phase 3: Math (LaTeX ⇄ OMML). Until then, math is kept verbatim in the *Raw Markdown* style.
+- [ ] Phase 4: Citations
+- [ ] Phase 5: Import Folder
+- [ ] Phase 6: Text converter (native Open/Save dialogs)
+- [ ] Phase 7: MSI installer
+
+## Known differences
+
+- Word drops explicit left alignment of table columns. After a round trip through Word, `:---` comes back as `---`, which renders the same.
+- Inside the italic *Block Quote* style, emphasis is set upright (`w:i="0"`).
+
+```bash
+dotnet test
+dotnet run --project src/MarkdownWord.Cli -- md2docx in.md out.docx
+```
