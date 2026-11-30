@@ -48,10 +48,11 @@ public static class DocxToMarkdown
     public static void WriteResult(MarkdownExportResult result, string markdownPath)
     {
         string dir = Path.GetDirectoryName(Path.GetFullPath(markdownPath))!;
+        string root = dir.TrimEnd('\\', '/') + Path.DirectorySeparatorChar; // "C:\docs" must not match "C:\docs-x"
         foreach (var media in result.Media)
         {
             string target = Path.GetFullPath(Path.Combine(dir, media.RelativePath));
-            if (!target.StartsWith(dir, StringComparison.OrdinalIgnoreCase))
+            if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
                 continue; // never write outside the document folder
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             if (File.Exists(target) && File.ReadAllBytes(target).AsSpan().SequenceEqual(media.Data))

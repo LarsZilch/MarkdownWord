@@ -870,7 +870,8 @@ internal sealed partial class DocxReader
             return existing;
 
         string? url = null;
-        if (LooksLikeRelativeImagePath(name))
+        // The file is written to the unescaped name, so that one has to be safe too (%2e%2e, %5C, %3A).
+        if (LooksLikeRelativeImagePath(name) && LooksLikeRelativeImagePath(SafeUnescape(name!)))
         {
             string candidate = name!.Replace('\\', '/');
             if (!_usedMediaPaths.Contains(candidate))

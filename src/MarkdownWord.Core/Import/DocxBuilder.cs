@@ -608,30 +608,41 @@ internal sealed class DocxBuilder
                 return null;
             }
 
-            string path;
-            if (Uri.TryCreate(url, UriKind.Absolute, out var abs) && abs.Scheme.Length > 1)
-            {
-                if (!abs.IsFile)
-                    return null; // remote images are kept as Markdown
-                path = abs.LocalPath;
-            }
-            else
-            {
-                path = Uri.UnescapeDataString(url);
-                if (!Path.IsPathRooted(path))
-                {
-                    if (_options.BaseDirectory == null)
-                        return null;
-                    path = Path.Combine(_options.BaseDirectory, path);
-                }
-            }
-            return File.Exists(path) ? File.ReadAllBytes(path) : null;
+            string? path = ResolveImagePath(url, _options.BaseDirectory);
+            return path != null && File.Exists(path) ? File.ReadAllBytes(path) : null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException or ArgumentException)
         {
             return null;
         }
     }
+
+    /// <summary>
+    /// Returns the file to load, or null to keep the image as Markdown. Absolute paths must start with a
+    /// drive letter: opening \\server\... would send the user's Windows credentials to that server.
+    /// Only looks at the text, because on .NET Framework even Path.GetFullPath can access the path (8.3 names).
+    /// </summary>
+    internal static string? ResolveImagePath(string url, string? baseDirectory)
+    {
+        string path;
+        if (Uri.TryCreate(url, UriKind.Absolute, out var abs) && abs.Scheme.Length > 1)
+        {
+            if (!abs.IsFile)
+                return null; // remote images are kept as Markdown
+            path = abs.LocalPath;
+        }
+        else
+        {
+            path = Uri.UnescapeDataString(url);
+            if (!Path.IsPathRooted(path))
+                return baseDirectory == null ? null : Path.Combine(baseDirectory, path);
+        }
+        return IsDrivePath(path) ? path : null;
+    }
+
+    private static bool IsDrivePath(string path) =>
+        path.Length > 2 && path[0] is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z')
+        && path[1] == ':' && path[2] is '\\' or '/';
 
     private static string DrawingXml(string relId, long cx, long cy, uint id, string name, string alt, string? title)
     {

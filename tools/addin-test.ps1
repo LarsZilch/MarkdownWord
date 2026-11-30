@@ -184,6 +184,22 @@ try {
         Check "$ext Save writes the Word file" ($doc.Content.Text -match "Text neu spaeter") "($($doc.Content.Text))"
         Close-All
     }
+
+    # 9. Images on network paths are not loaded (uses only this computer's own administrative share).
+    $png = Join-Path $work "unc.png"
+    [IO.File]::WriteAllBytes($png, [Convert]::FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="))
+    $unc = "//localhost/" + $png.Replace(":", "$").Replace("\", "/")
+    Check "network test image is reachable" (Test-Path $unc.Replace("/", "\")) "($unc; without it the next checks prove nothing)"
+    $text = "![unc]($unc)`n`n![local](unc.png)`n"
+    $copy = Join-Path $work "unc.md"
+    [IO.File]::WriteAllText($copy, $text)
+    $mdw.OpenMarkdown($copy)
+    Check "open: only the local image is loaded" ($word.ActiveDocument.InlineShapes.Count -eq 1) "($($word.ActiveDocument.InlineShapes.Count))"
+    Check "open: blocked image stays in the Markdown" ((Norm $mdw.DocumentMarkdown()) -eq (Norm $text)) (Norm $mdw.DocumentMarkdown())
+    $word.ActiveDocument.Content.Delete() | Out-Null
+    $mdw.PasteMarkdown($text)
+    Check "paste: only the local image is loaded" ($word.ActiveDocument.InlineShapes.Count -eq 1) "($($word.ActiveDocument.InlineShapes.Count))"
+    Close-All
 }
 finally {
     if ($own.Count -gt 0) { $word.Quit(0) }
