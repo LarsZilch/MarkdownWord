@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows.Forms;
 using MarkdownWord.Core;
 using Word = Microsoft.Office.Interop.Word;
@@ -22,6 +24,8 @@ namespace MarkdownWord.Addin
             "Code Block", "Inline Code", "Block Quote", "Metadata", "Horizontal Line", "HTML Block", "HTML Inline", "Raw Markdown",
         };
 
+        private static readonly string[] MarkdownExtensions = { ".md", ".markdown", ".mdown", ".mkd", ".mdx" };
+
         private sealed class MarkdownLink
         {
             public MarkdownLink(string markdownPath)
@@ -36,10 +40,19 @@ namespace MarkdownWord.Addin
         private readonly Word.ApplicationEvents4_Event _events;
         private readonly Dictionary<string, MarkdownLink> _links = new(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>Plain text Markdown documents whose conversion failed; they stay as they are.</summary>
+        private readonly HashSet<string> _notConvertible = new(StringComparer.OrdinalIgnoreCase);
+
+        // A document must not be closed inside Word's DocumentOpen event, so conversion waits for the message loop.
+        private readonly Timer _convertTimer = new() { Interval = 50 };
+
         public Commands(Word.Application app)
         {
             _app = app;
             _events = (Word.ApplicationEvents4_Event)app;
+            _convertTimer.Tick += OnConvertTimer;
+            _convertTimer.Start();   // a file Word was started with may already be open
+            _events.DocumentOpen += OnDocumentOpen;
             _events.DocumentBeforeSave += OnDocumentBeforeSave;
             _events.DocumentBeforeClose += OnDocumentBeforeClose;
             CleanupTemp();
@@ -47,6 +60,8 @@ namespace MarkdownWord.Addin
 
         public void Dispose()
         {
+            _convertTimer.Dispose();
+            _events.DocumentOpen -= OnDocumentOpen;
             _events.DocumentBeforeSave -= OnDocumentBeforeSave;
             _events.DocumentBeforeClose -= OnDocumentBeforeClose;
         }
@@ -101,7 +116,7 @@ namespace MarkdownWord.Addin
                 }
             }
 
-            string markdown = File.ReadAllText(path);
+            string markdown = ReadMarkdown(path);
             string dir = Path.Combine(TempRoot, Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(dir);
             string docx = Path.Combine(dir, Path.GetFileNameWithoutExtension(path) + ".docx");
@@ -120,6 +135,80 @@ namespace MarkdownWord.Addin
             doc.Saved = true;
             UpdateCaption(doc);
             return doc;
+        }
+
+        private static string ReadMarkdown(string path)
+        {
+            byte[] bytes;
+            // Word may still have the file open for writing.
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var ms = new MemoryStream())
+            {
+                fs.CopyTo(ms);
+                bytes = ms.ToArray();
+            }
+            try
+            {
+                using var reader = new StreamReader(new MemoryStream(bytes), new UTF8Encoding(false, throwOnInvalidBytes: true));
+                return reader.ReadToEnd();
+            }
+            catch (DecoderFallbackException)
+            {
+                // Not UTF-8: older file in the Windows code page.
+                return Encoding.Default.GetString(bytes);
+            }
+        }
+
+        private void OnDocumentOpen(Word.Document doc)
+        {
+            try
+            {
+                _notConvertible.Remove(doc.FullName);
+                _convertTimer.Start();
+            }
+            catch (Exception e)
+            {
+                Log.Error(nameof(OnDocumentOpen), e);
+            }
+        }
+
+        /// <summary>Replaces Markdown files Word opened itself (as plain text) with their formatted version.</summary>
+        private void OnConvertTimer(object? sender, EventArgs e)
+        {
+            _convertTimer.Stop();
+            try
+            {
+                foreach (var doc in _app.Documents.Cast<Word.Document>().Where(IsPlainTextMarkdown).ToList())
+                    ConvertPlainText(doc);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(nameof(OnConvertTimer), ex);
+            }
+        }
+
+        private bool IsPlainTextMarkdown(Word.Document doc) =>
+            MarkdownExtensions.Contains(Path.GetExtension(doc.FullName), StringComparer.OrdinalIgnoreCase)
+            && doc.SaveFormat is (int)Word.WdSaveFormat.wdFormatText or (int)Word.WdSaveFormat.wdFormatEncodedText
+            && doc.Saved
+            && File.Exists(doc.FullName)
+            && !_notConvertible.Contains(doc.FullName);
+
+        private void ConvertPlainText(Word.Document doc)
+        {
+            string path = doc.FullName;
+            try
+            {
+                var converted = OpenMarkdown(path);
+                doc.Close(Word.WdSaveOptions.wdDoNotSaveChanges);
+                converted.Activate();
+            }
+            catch (Exception e)
+            {
+                _notConvertible.Add(path);
+                Log.Error(nameof(ConvertPlainText), e);
+                ShowError(e);
+            }
         }
 
         public void SaveAsMarkdownInteractive()

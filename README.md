@@ -17,7 +17,7 @@ A Markdown add-in for Microsoft Word (Windows). It works like Writage: you open 
 ## Status
 
 - [x] Phase 1: Core engine. Covers CommonMark, GFM tables, footnotes, strikethrough, YAML frontmatter (style *Metadata*), code language (stored in a content control), images (`media/` folder) and every option in the Settings dialog.
-- [x] Phase 2: COM add-in with a ribbon. Open/Save As Markdown (Ctrl+S then writes Markdown), Paste/Copy Markdown, style buttons, Settings dialog, Welcome document, custom style set *MarkdownWord*.
+- [x] Phase 2: COM add-in with a ribbon. Open/Save As Markdown (Ctrl+S then writes Markdown), automatic conversion of `.md` files opened with Word's own Open or a double-click, Paste/Copy Markdown, style buttons, Settings dialog, Welcome document, custom style set *MarkdownWord*.
 - [ ] Phase 3: Math (LaTeX ⇄ OMML). Until then, math is kept verbatim in the *Raw Markdown* style.
 - [ ] Phase 4: Citations
 - [ ] Phase 5: Import Folder
@@ -36,6 +36,9 @@ The *Markdown* tab appears the next time Word starts. Settings are stored in `%A
 
 ## Known differences
 
+- When you open a `.md` file with Word's own Open or a double-click, Word may first show its *File Conversion* dialog (text encoding). Confirm it, and the add-in then replaces the plain text with the formatted document. *Markdown > Markdown öffnen* skips the dialog. Word's own Save As dialog does not offer `.md` until phase 6; use *Als Markdown speichern*.
+- Files that are not valid UTF-8 are read in the Windows code page and saved as UTF-8.
+- Markdown code blocks cannot contain images. Images placed in one are saved after the block.
 - Word drops explicit left alignment of table columns. After a round trip through Word, `:---` comes back as `---`, which renders the same.
 - Inside the italic *Block Quote* style, emphasis is set upright (`w:i="0"`).
 

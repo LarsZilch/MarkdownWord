@@ -345,15 +345,27 @@ internal sealed partial class DocxReader
                 target = Root;
             }
 
-            var lines = PlainText(p).Split('\n');
-            if (_code == null || _codeTarget != target || !Equals(_codeGroup, item.Group))
+            string text = PlainText(p);
+            var images = _r.ReadImages(p, _part);
+            if (images.Count == 0 || text.Length > 0)
             {
-                _code = new MdCode { Language = item.CodeLanguage };
-                _codeGroup = item.Group;
-                _codeTarget = target;
-                target.Add(_code);
+                if (_code == null || _codeTarget != target || !Equals(_codeGroup, item.Group))
+                {
+                    _code = new MdCode { Language = item.CodeLanguage };
+                    _codeGroup = item.Group;
+                    _codeTarget = target;
+                    target.Add(_code);
+                }
+                _code.Lines.AddRange(text.Split('\n'));
             }
-            _code.Lines.AddRange(lines);
+
+            // Fenced code cannot contain images: they follow the block, which stays in one piece.
+            if (images.Count > 0)
+            {
+                var para = new MdParagraph();
+                para.Inlines.AddRange(images);
+                target.Add(para);
+            }
         }
 
         private void AddQuote(MdParagraph p, int depth)
@@ -782,6 +794,14 @@ internal sealed partial class DocxReader
     }
 
     // ---------------------------------------------------------------- images
+
+    private List<Atom> ReadImages(Paragraph p, OpenXmlPart part)
+    {
+        // Reading inlines also registers footnotes, so only do it when there is a picture.
+        if (!p.Descendants().Any(e => e is Drawing or Picture))
+            return new List<Atom>();
+        return ReadInlines(p, part).Where(a => a.Kind == AtomKind.Image).ToList();
+    }
 
     private void ReadDrawing(Drawing drawing, InlineState st, bool bold, bool italic, bool strike)
     {

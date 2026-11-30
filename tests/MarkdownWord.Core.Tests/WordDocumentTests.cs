@@ -166,4 +166,40 @@ public class WordDocumentTests
         });
         Assert.Equal("> zitiert\n\nkeep inserted\n", md);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Image_in_a_code_block_is_kept_after_the_block(bool sameParagraphAsCode)
+    {
+        byte[] docx = MarkdownToDocx.Convert(
+            "```csharp\nvar x = 1;\nvar y = 2;\n```\n\n![x](data:image/png;base64," + TestUtil.TinyPngBase64 + ")\n\nEnd\n");
+        using var ms = new MemoryStream();
+        ms.Write(docx, 0, docx.Length);
+        using (var doc = WordprocessingDocument.Open(ms, true))
+        {
+            var body = doc.MainDocumentPart!.Document!.Body!;
+            var imageRun = (Run)body.Descendants<Drawing>().Single().Parent!;
+            var imageParagraph = (Paragraph)imageRun.Parent!;
+            var firstLine = body.Descendants<Paragraph>().First(p => p.InnerText.Contains("var x"));
+            imageRun.Remove();
+            imageParagraph.Remove();
+            if (sameParagraphAsCode)
+            {
+                firstLine.Append(imageRun);
+            }
+            else
+            {
+                var codeParagraph = new Paragraph(imageRun);
+                codeParagraph.PrependChild((ParagraphProperties)firstLine.ParagraphProperties!.CloneNode(true));
+                firstLine.InsertAfterSelf(codeParagraph);
+            }
+        }
+        ms.Position = 0;
+
+        var result = DocxToMarkdown.Convert(ms);
+
+        Assert.Equal("```csharp\nvar x = 1;\nvar y = 2;\n```\n\n![x](media/image1.png)\n\nEnd\n", result.Markdown);
+        Assert.Equal("media/image1.png", Assert.Single(result.Media).RelativePath);
+    }
 }

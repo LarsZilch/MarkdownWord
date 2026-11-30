@@ -11,9 +11,26 @@ function Check($name, $condition, $detail = "") {
 }
 function Norm($s) { ($s -replace "`r`n", "`n").TrimEnd() -replace "\| :---", "| ----" }  # Word drops explicit left alignment
 
+# The add-in converts after Word has finished opening the file, so wait for it.
+function Wait-Converted($path) {
+    for ($i = 0; $i -lt 40; $i++) {
+        try { if ($mdw.MarkdownPath() -eq $path -and $word.Documents.Count -eq 1) { return $true } } catch { }
+        Start-Sleep -Milliseconds 250
+    }
+    return $false
+}
+function Close-All {
+    while ($word.Documents.Count -gt 0) {
+        $d = $word.Documents.Item(1)
+        $d.Saved = $true
+        $d.Close(0)
+    }
+}
+
 $before = @(Get-Process WINWORD -ErrorAction SilentlyContinue | ForEach-Object Id)
 $word = New-Object -ComObject Word.Application
 $own = @(Get-Process WINWORD -ErrorAction SilentlyContinue | ForEach-Object Id | Where-Object { $before -notcontains $_ })
+if (-not $own) { throw "Word did not start a separate instance." }   # Close-All must never touch the user's documents
 $word.Visible = $false
 $word.DisplayAlerts = 0
 try {
@@ -95,6 +112,44 @@ try {
     Check "paste + copy" ($copied -eq "vorher`n`n## Liste`n`n- a`n`n- b`n`n| x   | y   |`n| --- | --- |`n| 1   | 2   |`n`nnachher") "`n$copied"
     $doc.Saved = $true
     $doc.Close(0)
+
+    # 5. Markdown opened with Word's own Open (plain text) is converted by the add-in.
+    $copy = Join-Path $work "native.md"
+    Copy-Item (Join-Path $root "tests\MarkdownWord.Core.Tests\Corpus\blocks.md") $copy
+    $null = $word.Documents.Open($copy, $false, $false, $false)
+    $converted = Wait-Converted $copy
+    Check "Word's Open is converted" $converted
+    if ($converted) {
+        $doc = $word.ActiveDocument
+        Check "plain text document closed" ($word.Documents.Count -eq 1) "($($word.Documents.Count) open)"
+        Check "converted content" ((Norm $mdw.DocumentMarkdown()) -eq (Norm (Get-Content $copy -Raw)))
+        $png = Join-Path $work "src.png"
+        [IO.File]::WriteAllBytes($png, [Convert]::FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="))
+        $at = $doc.Tables.Item(1).Range.End
+        $null = $doc.InlineShapes.AddPicture($png, $false, $true, $doc.Range($at, $at))
+        try { $doc.Save() } catch { }
+        Check "picture reference saved" ((Get-Content $copy -Raw) -match "!\[[^\]]*\]\(media/image1\.png\)")
+        Check "picture file saved" (Test-Path (Join-Path $work "media\image1.png"))
+    }
+    Close-All
+
+    # 6. Files in the Windows code page keep their umlauts.
+    $copy = Join-Path $work "ansi.md"
+    [IO.File]::WriteAllBytes($copy, [byte[]](0x23, 0x20, 0xDC, 0x62, 0x65, 0x72, 0x0A))   # "# Über" in Windows-1252
+    $null = $word.Documents.Open($copy, $false, $false, $false)
+    Check "ANSI file is converted" (Wait-Converted $copy)
+    if ($mdw.MarkdownPath() -eq $copy) {
+        Check "ANSI umlauts" ((Norm $mdw.DocumentMarkdown()) -eq "# $([char]0xDC)ber") (Norm $mdw.DocumentMarkdown())
+    }
+    Close-All
+
+    # 7. Other text files stay plain text.
+    $copy = Join-Path $work "notes.txt"
+    Set-Content $copy "# no Markdown file"
+    $null = $word.Documents.Open($copy, $false, $false, $false)
+    Start-Sleep -Seconds 2
+    Check ".txt is left alone" ($word.ActiveDocument.FullName -eq $copy)
+    Close-All
 }
 finally {
     if ($own.Count -gt 0) { $word.Quit(0) }
