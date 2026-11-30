@@ -1,6 +1,8 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
+using static MarkdownWord.Core.Compat;
+
 namespace MarkdownWord.Core.Export;
 
 internal enum InlineMode
@@ -174,8 +176,8 @@ internal static partial class InlineRenderer
         return merged;
     }
 
-    [GeneratedRegex(" {2,}")]
-    private static partial Regex MultiSpaceRegex();
+    private static readonly Regex MultiSpaceRegexInstance = new(" {2,}", RegexOptions.Compiled);
+    private static Regex MultiSpaceRegex() => MultiSpaceRegexInstance;
 
     // ---------------------------------------------------------------- emission
 
@@ -323,8 +325,8 @@ internal static partial class InlineRenderer
         return true;
     }
 
-    [GeneratedRegex(@"^[a-zA-Z][a-zA-Z0-9+.\-]{1,31}:[^\s<>]*$")]
-    private static partial Regex AutolinkSchemeRegex();
+    private static readonly Regex AutolinkSchemeRegexInstance = new(@"^[a-zA-Z][a-zA-Z0-9+.\-]{1,31}:[^\s<>]*$", RegexOptions.Compiled);
+    private static Regex AutolinkSchemeRegex() => AutolinkSchemeRegexInstance;
 
     private static char NextChar(List<Atom> atoms, int i)
     {
@@ -376,8 +378,8 @@ internal static partial class InlineRenderer
 
     private static bool IsAsciiPunct(char c) => c < 128 && char.IsPunctuation(c) || c is '$' or '+' or '<' or '=' or '>' or '^' or '`' or '|' or '~';
 
-    [GeneratedRegex(@"\G&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[a-zA-Z][a-zA-Z0-9]{1,31});")]
-    private static partial Regex EntityRegex();
+    private static readonly Regex EntityRegexInstance = new(@"\G&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[a-zA-Z][a-zA-Z0-9]{1,31});", RegexOptions.Compiled);
+    private static Regex EntityRegex() => EntityRegexInstance;
 
     internal static string EscapeText(string text, char before, char after, InlineMode mode)
     {
@@ -411,7 +413,7 @@ internal static partial class InlineRenderer
                     sb.Append(next is '(' or '[' or ':' ? "\\]" : "]");
                     break;
                 case '<':
-                    sb.Append(char.IsAsciiLetter(next) || next is '/' or '!' or '?' ? "\\<" : "<");
+                    sb.Append(IsAsciiLetter(next) || next is '/' or '!' or '?' ? "\\<" : "<");
                     break;
                 case '~':
                     sb.Append(prev == '~' || next == '~' ? "\\~" : "~");
@@ -433,11 +435,11 @@ internal static partial class InlineRenderer
         return sb.ToString();
     }
 
-    [GeneratedRegex(@"^(#{1,6}(?=[\u0001 ]|$)|>|[-+*](?=[\u0001 ]|$)|=+(?=$)|-+(?=$)|`{3,}|~{3,})")]
-    private static partial Regex LineStartRegex();
+    private static readonly Regex LineStartRegexInstance = new(@"^(#{1,6}(?=[\u0001 ]|$)|>|[-+*](?=[\u0001 ]|$)|=+(?=$)|-+(?=$)|`{3,}|~{3,})", RegexOptions.Compiled);
+    private static Regex LineStartRegex() => LineStartRegexInstance;
 
-    [GeneratedRegex(@"^(\d{1,9})([.)])(?=[\u0001 ]|$)")]
-    private static partial Regex OrderedStartRegex();
+    private static readonly Regex OrderedStartRegexInstance = new(@"^(\d{1,9})([.)])(?=[\u0001 ]|$)", RegexOptions.Compiled);
+    private static Regex OrderedStartRegex() => OrderedStartRegexInstance;
 
     /// <summary>Escapes text at the start of a line that would otherwise begin a block.</summary>
     internal static string EscapeLineStart(string s)
@@ -498,12 +500,12 @@ internal static partial class InlineRenderer
     }
 
     private static string FormatTitle(string? title) =>
-        string.IsNullOrEmpty(title) ? string.Empty : " \"" + title.Replace('\n', ' ').Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+        title == null || title.Length == 0 ? string.Empty : " \"" + title.Replace('\n', ' ').Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
 
     // ---------------------------------------------------------------- wrapping
 
-    [GeneratedRegex(@"^(#{1,6}|[-+*]|\d{1,9}[.)]|=+|-+|>.*|`{3,}.*|~{3,}.*|\|.*|<.*)$")]
-    private static partial Regex RiskyLineStartRegex();
+    private static readonly Regex RiskyLineStartRegexInstance = new(@"^(#{1,6}|[-+*]|\d{1,9}[.)]|=+|-+|>.*|`{3,}.*|~{3,}.*|\|.*|<.*)$", RegexOptions.Compiled);
+    private static Regex RiskyLineStartRegex() => RiskyLineStartRegexInstance;
 
     private static List<string> Wrap(string s, int width, InlineMode mode)
     {
@@ -513,7 +515,7 @@ internal static partial class InlineRenderer
             var words = segment.Split(Soft);
             if (mode != InlineMode.Paragraph || width == int.MaxValue)
             {
-                lines.Add(string.Join(' ', words));
+                lines.Add(string.Join(" ", words));
                 continue;
             }
 

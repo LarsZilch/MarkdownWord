@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui" onLoad="OnRibbonLoad">
+  <ribbon>
+    <tabs>
+      <tab id="mdwTab" label="Markdown">
+        <group id="mdwGroupFile" label="Datei">
+          <button id="mdwOpen" label="Markdown öffnen" size="large" imageMso="FileOpen" onAction="OnAction"
+                  screentip="Markdown öffnen" supertip="Öffnet eine Markdown-Datei (.md) als formatiertes Dokument." />
+          <button id="mdwSaveAs" label="Als Markdown speichern" size="large" imageMso="FileSaveAs" onAction="OnAction"
+                  screentip="Als Markdown speichern" supertip="Speichert das Dokument als Markdown-Datei. Bilder werden in den Media-Ordner geschrieben." />
+          <button id="mdwWelcome" label="Willkommen" imageMso="Help" onAction="OnAction"
+                  supertip="Öffnet ein Beispieldokument mit allen unterstützten Markdown-Elementen." />
+        </group>
+        <group id="mdwGroupClipboard" label="Zwischenablage">
+          <button id="mdwPaste" label="Markdown einfügen" size="large" imageMso="Paste" onAction="OnAction"
+                  supertip="Fügt Markdown-Text aus der Zwischenablage formatiert ein (z. B. aus ChatGPT, Claude oder GitHub)." />
+          <button id="mdwCopy" label="Als Markdown kopieren" size="large" imageMso="Copy" onAction="OnAction"
+                  supertip="Kopiert die Markierung als CommonMark-Text in die Zwischenablage." />
+        </group>
+        <group id="mdwGroupBlocks" label="Absatz">
+          <menu id="mdwHeadings" label="Überschrift" size="large" imageMso="QuickStylesGallery">
+            <button id="mdwH1" label="Überschrift 1  (#)" tag="h1" onAction="OnAction" />
+            <button id="mdwH2" label="Überschrift 2  (##)" tag="h2" onAction="OnAction" />
+            <button id="mdwH3" label="Überschrift 3  (###)" tag="h3" onAction="OnAction" />
+            <button id="mdwH4" label="Überschrift 4  (####)" tag="h4" onAction="OnAction" />
+            <button id="mdwH5" label="Überschrift 5  (#####)" tag="h5" onAction="OnAction" />
+            <button id="mdwH6" label="Überschrift 6  (######)" tag="h6" onAction="OnAction" />
+          </menu>
+          <button id="mdwNormal" label="Text" tag="normal" onAction="OnAction" supertip="Normaler Absatz." />
+          <button id="mdwCodeBlock" label="Codeblock" tag="code" onAction="OnAction" supertip="Absatz als Codeblock (```)." />
+          <button id="mdwQuote" label="Zitat" tag="quote" onAction="OnAction" supertip="Absatz als Zitat (&gt;)." />
+          <button id="mdwMetadata" label="Metadaten" tag="meta" onAction="OnAction" supertip="YAML-Frontmatter am Dateianfang (---)." />
+          <button id="mdwRule" label="Trennlinie" onAction="OnAction" supertip="Fügt eine horizontale Linie ein (---)." />
+          <separator id="mdwSep1" />
+          <control idMso="Bullets" />
+          <control idMso="Numbering" />
+        </group>
+        <group id="mdwGroupInline" label="Zeichen">
+          <control idMso="Bold" />
+          <control idMso="Italic" />
+          <control idMso="Strikethrough" />
+          <button id="mdwInlineCode" label="Code" onAction="OnAction" supertip="Markierten Text als Inline-Code (`code`) formatieren bzw. zurücksetzen." />
+          <button id="mdwLink" label="Link" onAction="OnAction" supertip="Fügt einen Link ein ([Text](URL))." />
+        </group>
+        <group id="mdwGroupInsert" label="Einfügen">
+          <control idMso="TableInsertGallery" />
+          <control idMso="PictureInsertFromFile" />
+          <control idMso="FootnoteInsert" />
+        </group>
+        <group id="mdwGroupSettings" label="MarkdownWord">
+          <button id="mdwSettings" label="Einstellungen" size="large" imageMso="ControlProperties" onAction="OnAction"
+                  supertip="Optionen für die Markdown-Ausgabe (Zeilenumbruch, Listen, Einrückung, Codeblöcke, HTML, Media-Ordner)." />
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

@@ -1,7 +1,9 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <!-- net48: the Word add-in runs on .NET Framework inside WINWORD.EXE -->
+    <TargetFrameworks>net8.0;net48</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>MarkdownWord.Core</RootNamespace>
@@ -12,8 +14,15 @@
     <PackageReference Include="Markdig" Version="1.4.1" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
+    <PackageReference Include="System.Memory" Version="4.6.3" />
+    <Using Remove="System.Net.Http" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="MarkdownWord.Core.Tests" />
   </ItemGroup>
 
 </Project>
+

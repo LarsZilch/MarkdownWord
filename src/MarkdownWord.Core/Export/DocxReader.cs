@@ -9,6 +9,8 @@ using A = DocumentFormat.OpenXml.Drawing;
 using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
 using V = DocumentFormat.OpenXml.Vml;
 
+using static MarkdownWord.Core.Compat;
+
 namespace MarkdownWord.Core.Export;
 
 /// <summary>Reads a WordprocessingML package into the intermediate Markdown model.</summary>
@@ -126,8 +128,8 @@ internal sealed partial class DocxReader
         return null;
     }
 
-    [GeneratedRegex(@"^heading (\d)$", RegexOptions.IgnoreCase)]
-    private static partial Regex HeadingNameRegex();
+    private static readonly Regex HeadingNameRegexInstance = new(@"^heading (\d)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static Regex HeadingNameRegex() => HeadingNameRegexInstance;
 
     /// <summary>A paragraph whose text is entirely in a monospace font (direct formatting) is treated as code.</summary>
     private bool IsMonospaceParagraph(Paragraph p)
@@ -717,11 +719,11 @@ internal sealed partial class DocxReader
         return result;
     }
 
-    [GeneratedRegex(@"^\s*HYPERLINK\b(?<rest>.*)$", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
-    private static partial Regex HyperlinkFieldRegex();
+    private static readonly Regex HyperlinkFieldRegexInstance = new(@"^\s*HYPERLINK\b(?<rest>.*)$", RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
+    private static Regex HyperlinkFieldRegex() => HyperlinkFieldRegexInstance;
 
-    [GeneratedRegex(@"\\(?<sw>[a-zA-Z])(\s+(""(?<q>[^""]*)""|(?<w>[^\s\\""]+)))?|""(?<arg>[^""]*)""|(?<word>[^\s\\""]+)")]
-    private static partial Regex FieldTokenRegex();
+    private static readonly Regex FieldTokenRegexInstance = new(@"\\(?<sw>[a-zA-Z])(\s+(""(?<q>[^""]*)""|(?<w>[^\s\\""]+)))?|""(?<arg>[^""]*)""|(?<word>[^\s\\""]+)", RegexOptions.Compiled);
+    private static Regex FieldTokenRegex() => FieldTokenRegexInstance;
 
     internal static string? ParseHyperlinkField(string instruction)
     {
@@ -843,7 +845,7 @@ internal sealed partial class DocxReader
             data = ms.ToArray();
         }
 
-        string hash = Convert.ToHexString(SHA256.HashData(data));
+        string hash = Sha256Hex(data);
         if (_mediaByHash.TryGetValue(hash, out var existing))
             return existing;
 
@@ -886,7 +888,7 @@ internal sealed partial class DocxReader
 
     private static bool LooksLikeRelativeImagePath(string? name)
     {
-        if (string.IsNullOrWhiteSpace(name) || name.Contains("://") || name.Contains(':') || name.StartsWith('/') || name.StartsWith('\\'))
+        if (name == null || string.IsNullOrWhiteSpace(name) || name.Contains("://") || name.Contains(':') || name.StartsWith('/') || name.StartsWith('\\'))
             return false;
         if (name.Split('/', '\\').Any(seg => seg == ".."))
             return false;

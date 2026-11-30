@@ -54,7 +54,7 @@ public class SettingsTests
     [Fact]
     public void Embedded_images_go_to_the_media_folder()
     {
-        string dir = Directory.CreateTempSubdirectory("mdw").FullName;
+        string dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "mdw-" + Guid.NewGuid().ToString("N"))).FullName;
         try
         {
             Directory.CreateDirectory(Path.Combine(dir, "img"));

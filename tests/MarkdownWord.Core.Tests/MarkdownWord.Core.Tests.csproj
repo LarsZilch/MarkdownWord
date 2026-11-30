@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFrameworks>net8.0;net48</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 
@@ -18,6 +19,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Remove="System.Net.Http" />
   </ItemGroup>
 
   <ItemGroup>
@@ -29,3 +31,4 @@
   </ItemGroup>
 
 </Project>
+

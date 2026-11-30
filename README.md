@@ -7,19 +7,32 @@ A Markdown add-in for Microsoft Word (Windows). It works like Writage: you open 
 | Folder | Contents |
 |---|---|
 | `src/MarkdownWord.Core` | Conversion engine (Markdig + OpenXML SDK), with no Word dependency |
+| `src/MarkdownWord.Addin` | Word COM add-in (.NET Framework 4.8): ribbon tab *Markdown*, open/save, clipboard, styles, settings |
 | `src/MarkdownWord.Cli` | `mdword` command line tool for testing and batch conversion |
 | `tests/MarkdownWord.Core.Tests` | Round-trip, settings and Word document tests; `Corpus/*.md` must survive unchanged |
+| `tools/install-addin.ps1` | Builds the add-in and installs it for the current user (no admin rights); `-Uninstall` removes it |
+| `tools/addin-test.ps1` | Tests the installed add-in in a separate, invisible Word instance |
 | `tools/word-roundtrip.ps1` | Integration check with real Word: md → docx → Word re-save + PDF → md |
 
 ## Status
 
 - [x] Phase 1: Core engine. Covers CommonMark, GFM tables, footnotes, strikethrough, YAML frontmatter (style *Metadata*), code language (stored in a content control), images (`media/` folder) and every option in the Settings dialog.
-- [ ] Phase 2: COM add-in with a ribbon
+- [x] Phase 2: COM add-in with a ribbon. Open/Save As Markdown (Ctrl+S then writes Markdown), Paste/Copy Markdown, style buttons, Settings dialog, Welcome document, custom style set *MarkdownWord*.
 - [ ] Phase 3: Math (LaTeX ⇄ OMML). Until then, math is kept verbatim in the *Raw Markdown* style.
 - [ ] Phase 4: Citations
 - [ ] Phase 5: Import Folder
 - [ ] Phase 6: Text converter (native Open/Save dialogs)
 - [ ] Phase 7: MSI installer
+
+## Installation
+
+Close Word, then run:
+
+```bash
+pwsh tools/install-addin.ps1
+```
+
+The *Markdown* tab appears the next time Word starts. Settings are stored in `%APPDATA%\MarkdownWord\settings.ini`. Errors are logged to `%LOCALAPPDATA%\MarkdownWord\addin.log`.
 
 ## Known differences
 

@@ -102,7 +102,7 @@ internal sealed class MarkdownWriter
 
     private List<string> RenderHeading(MdHeading h)
     {
-        string marks = new('#', Math.Clamp(h.Level, 1, 6));
+        string marks = new('#', Compat.Clamp(h.Level, 1, 6));
         var text = InlineRenderer.Render(h.Inlines, int.MaxValue, InlineMode.Heading, _s.PreserveHtml);
         return new List<string> { text.Count == 0 ? marks : marks + " " + string.Join(" ", text) };
     }

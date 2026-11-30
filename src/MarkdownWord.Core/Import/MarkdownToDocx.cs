@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Packaging;
 using Markdig;
 using Markdig.Extensions.EmphasisExtras;
 using MarkdownWord.Core.Import;
@@ -34,6 +35,16 @@ public static class MarkdownToDocx
         using var ms = new MemoryStream();
         Convert(markdown, ms, options);
         return ms.ToArray();
+    }
+
+    /// <summary>Converts to Flat OPC XML, the format Word's Range.InsertXML accepts.</summary>
+    public static string ConvertToFlatOpc(string markdown, ImportOptions? options = null)
+    {
+        using var ms = new MemoryStream();
+        Convert(markdown, ms, options);
+        ms.Position = 0;
+        using var doc = WordprocessingDocument.Open(ms, false);
+        return doc.ToFlatOpcString();
     }
 
     public static void ConvertFile(string markdownPath, string docxPath, ConversionSettings? settings = null)

@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MarkdownWord.Cli", "src\Mar
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MarkdownWord.Core.Tests", "tests\MarkdownWord.Core.Tests\MarkdownWord.Core.Tests.csproj", "{0A4BAB7B-50ED-4ACC-86D8-F7B4E34346F0}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MarkdownWord.Addin", "src\MarkdownWord.Addin\MarkdownWord.Addin.csproj", "{14263311-D3C5-474E-A2D0-2D569084CE92}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -57,6 +59,18 @@ Global
 		{0A4BAB7B-50ED-4ACC-86D8-F7B4E34346F0}.Release|x64.Build.0 = Release|Any CPU
 		{0A4BAB7B-50ED-4ACC-86D8-F7B4E34346F0}.Release|x86.ActiveCfg = Release|Any CPU
 		{0A4BAB7B-50ED-4ACC-86D8-F7B4E34346F0}.Release|x86.Build.0 = Release|Any CPU
+		{14263311-D3C5-474E-A2D0-2D569084CE92}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{14263311-D3C5-474E-A2D0-2D569084CE92}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{14263311-D3C5-474E-A2D0-2D569084CE92}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{14263311-D3C5-474E-A2D0-2D569084CE92}.Debug|x64.Build.0 = Debug|Any CPU
+		{14263311-D3C5-474E-A2D0-2D569084CE92}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{14263311-D3C5-474E-A2D0-2D569084CE92}.Debug|x86.Build.0 = Debug|Any CPU
+		{14263311-D3C5-474E-A2D0-2D569084CE92}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{14263311-D3C5-474E-A2D0-2D569084CE92}.Release|Any CPU.Build.0 = Release|Any CPU
+		{14263311-D3C5-474E-A2D0-2D569084CE92}.Release|x64.ActiveCfg = Release|Any CPU
+		{14263311-D3C5-474E-A2D0-2D569084CE92}.Release|x64.Build.0 = Release|Any CPU
+		{14263311-D3C5-474E-A2D0-2D569084CE92}.Release|x86.ActiveCfg = Release|Any CPU
+		{14263311-D3C5-474E-A2D0-2D569084CE92}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -65,5 +79,6 @@ Global
 		{9BB72CC7-1F12-4483-858C-61093B3FD15F} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{73BC4D1B-2320-448B-B3D0-EA004047C5E6} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{0A4BAB7B-50ED-4ACC-86D8-F7B4E34346F0} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{14263311-D3C5-474E-A2D0-2D569084CE92} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal
