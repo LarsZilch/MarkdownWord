@@ -18,10 +18,10 @@ A Markdown add-in for Microsoft Word (Windows). It works like Writage: you open 
 
 - [x] Phase 1: Core engine. Covers CommonMark, GFM tables, footnotes, strikethrough, YAML frontmatter (style *Metadata*), code language (stored in a content control), images (`media/` folder) and every option in the Settings dialog.
 - [x] Phase 2: COM add-in with a ribbon. Open/Save As Markdown (Ctrl+S then writes Markdown), automatic conversion of `.md` files opened with Word's own Open or a double-click, Paste/Copy Markdown, style buttons, Settings dialog, Welcome document, custom style set *MarkdownWord*.
-- [ ] Phase 3: Math (LaTeX ⇄ OMML). Until then, math is kept verbatim in the *Raw Markdown* style.
+- [ ] Phase 3 (postponed, rarely needed): Math (LaTeX ⇄ OMML). Until then, `$…$` and `$$…$$` math is kept verbatim in the *Raw Markdown* style.
 - [ ] Phase 4: Citations
 - [ ] Phase 5: Import Folder
-- [ ] Phase 6: Text converter (native Open/Save dialogs)
+- [ ] Phase 6 (postponed, probably needs admin rights): Text converter (native Open/Save dialogs). In a trial with 32-bit Word 16.0, Word ignored converters registered under `HKCU`, both `OOXML Converters` (`IConverter`) and classic `.cnv` entries. Microsoft only documents `HKLM`, which was not tested. Opening and saving through a converter is untested too.
 - [ ] Phase 7: MSI installer
 
 ## Installation
@@ -36,9 +36,11 @@ The *Markdown* tab appears the next time Word starts. Settings are stored in `%A
 
 ## Known differences
 
-- When you open a `.md` file with Word's own Open or a double-click, Word may first show its *File Conversion* dialog (text encoding). Confirm it, and the add-in then replaces the plain text with the formatted document. *Markdown > Markdown öffnen* skips the dialog. Word's own Save As dialog does not offer `.md` until phase 6; use *Als Markdown speichern*.
+- When you open a `.md` file with Word's own Open or a double-click, Word may first show its *File Conversion* dialog (text encoding). Confirm it, and the add-in then replaces the plain text with the formatted document. *Markdown > Markdown öffnen* skips the dialog. Word's own Save As dialog does not offer `.md` (phase 6, postponed); use *Als Markdown speichern*.
+- *Als Markdown speichern* only exports a copy of an existing Word file (`.docx`, `.docm`, …): Ctrl+S keeps saving the Word file, so export again after changes. Macros are not exported. New, never saved documents are linked to the `.md` file instead, and Ctrl+S then writes Markdown.
 - Files that are not valid UTF-8 are read in the Windows code page and saved as UTF-8.
 - Markdown code blocks cannot contain images. Images placed in one are saved after the block.
+- Math (phase 3, postponed): equations created in Word are saved as plain text and lose their structure (x² becomes `x2`). `\(…\)` and `\[…\]` are not recognized as math and lose their backslashes; use `$…$` and `$$…$$`.
 - Word drops explicit left alignment of table columns. After a round trip through Word, `:---` comes back as `---`, which renders the same.
 - Inside the italic *Block Quote* style, emphasis is set upright (`w:i="0"`).
 

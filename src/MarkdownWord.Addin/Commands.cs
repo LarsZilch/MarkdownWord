@@ -233,12 +233,18 @@ namespace MarkdownWord.Addin
             SaveAsMarkdown(doc, dlg.FileName);
         }
 
-        /// <summary>Writes the document as Markdown and links it to that file from now on.</summary>
+        /// <summary>
+        /// Writes the document as Markdown. Markdown documents and new documents are linked to that file
+        /// from now on. An existing Word file only gets a Markdown copy: Save must keep writing the Word file.
+        /// </summary>
         public void SaveAsMarkdown(Word.Document doc, string path)
         {
             path = Path.GetFullPath(path);
             WriteMarkdown(doc, path);
-            if (LinkOf(doc) is { } link)
+            var link = LinkOf(doc);
+            if (link == null && !string.IsNullOrEmpty(doc.Path))
+                return;
+            if (link != null)
                 link.MarkdownPath = path;
             else
                 _links[doc.FullName] = new MarkdownLink(path);

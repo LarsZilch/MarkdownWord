@@ -98,6 +98,7 @@ try {
     $expected = @('# Titel', '', 'Text mit `code`', '', '```', 'var x = 1;', '```', '', '> Zitat', '', '---', '', 'Ende') -join "`n"
     $actual = Norm (Get-Content $out -Raw)
     Check "new document as Markdown" ($actual -eq $expected) "`n$actual"
+    Check "new document is linked" ($mdw.MarkdownPath() -eq $out)
     $doc.Saved = $true
     $doc.Close(0)
 
@@ -150,6 +151,39 @@ try {
     Start-Sleep -Seconds 2
     Check ".txt is left alone" ($word.ActiveDocument.FullName -eq $copy)
     Close-All
+
+    # 8. Existing Word documents are only exported: Save keeps writing the Word file.
+    foreach ($type in @{ Ext = "docx"; Format = 12 }, @{ Ext = "docm"; Format = 13 }) {
+        $ext = $type.Ext
+        $file = Join-Path $work "bericht.$ext"
+        $out = Join-Path $work "bericht-$ext.md"
+        $doc = $word.Documents.Add()
+        $sel = $word.Selection
+        $sel.TypeText("Kapitel")
+        $mdw.ApplyBlockStyle("h1")
+        $sel.TypeParagraph()
+        $mdw.ApplyBlockStyle("normal")
+        $sel.TypeText("Text")
+        $doc.SaveAs2($file, $type.Format)
+
+        $mdw.SaveAsMarkdown($out)
+        Check "$ext export keeps a saved document saved" $doc.Saved
+
+        $sel.TypeText(" neu")
+        $mdw.SaveAsMarkdown($out)
+        $actual = Norm (Get-Content $out -Raw)
+        Check "$ext export content" ($actual -eq "# Kapitel`n`nText neu") "`n$actual"
+        Check "$ext export does not link" ($mdw.MarkdownPath() -eq "") "($($mdw.MarkdownPath()))"
+        Check "$ext export keeps unsaved changes unsaved" (-not $doc.Saved)
+
+        $sel.TypeText(" spaeter")
+        try { $doc.Save() } catch { }
+        Check "$ext Save leaves the .md alone" ((Norm (Get-Content $out -Raw)) -eq "# Kapitel`n`nText neu")
+        Close-All
+        $doc = $word.Documents.Open($file, $false, $true, $false)
+        Check "$ext Save writes the Word file" ($doc.Content.Text -match "Text neu spaeter") "($($doc.Content.Text))"
+        Close-All
+    }
 }
 finally {
     if ($own.Count -gt 0) { $word.Quit(0) }
